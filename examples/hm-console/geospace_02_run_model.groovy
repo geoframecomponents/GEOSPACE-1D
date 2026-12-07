@@ -2,6 +2,11 @@ import org.hortonmachine.HM
 import org.geoframe.whetgeo1d.io.Whetgeo1DInputsHandler
 import org.geoframe.geoet.io.GeoetInputsHandler
 import static org.geoframe.whetgeo1d.core.boundaryconditions.IBoundaryCondition.RichardsBoundaryConditionType.*
+import org.geoframe.whetgeo1d.core.equationstate.EquationStateFactory.StateEquationModel
+import org.geoframe.closureequation.closureequation.SoilWaterRetentionCurveFactory.SWRC_MODEL
+import org.geoframe.closureequation.conductivitymodel.ConductivityEquationFactory.CE_MODEL
+import org.geoframe.closureequation.conductivitymodel.UnsaturatedHydraulicConductivityTemperatureFactory.UHC_TEMPERATURE_MODEL
+import org.geoframe.closureequation.interfaceconductivity.SimpleInterfaceConductivityFactory.SIC_TYPE
 import org.geoframe.whetgeo1d.solvers.RichardsSolverWithRootWaterUptake1D
 import org.geoframe.geoet.core.state.ETCurrentStepInput
 import org.geoframe.geoet.core.state.ETProblemQuantities
@@ -66,11 +71,11 @@ richards.beta0 = -766.45
 richards.referenceTemperatureSWRC = 293.15
 richards.maxPonding = 0.0
 // models, by equationStateID: 0 = pond, 1 = soil
-richards.typeClosureEquation = ["Water Depth", "Van Genuchten"] as String[]
-richards.typeEquationState = ["Water Depth", "Van Genuchten"] as String[]
-richards.typeUHCModel = ["", "Mualem Van Genuchten"] as String[]
-richards.typeUHCTemperatureModel = "notemperature"
-richards.interfaceHydraulicConductivityModel = "max"
+richards.closureEquationModel = [SWRC_MODEL.WATER_DEPTH, SWRC_MODEL.VAN_GENUCHTEN] as SWRC_MODEL[]
+richards.equationStateModel = [StateEquationModel.WATER_DEPTH, StateEquationModel.VAN_GENUCHTEN] as StateEquationModel[]
+richards.hydraulicConductivityModel = [null, CE_MODEL.MUALEM_VAN_GENUCHTEN] as CE_MODEL[]
+richards.hydraulicConductivityTemperatureModel = UHC_TEMPERATURE_MODEL.NOTEMPERATURE
+richards.interfaceHydraulicConductivityType = SIC_TYPE.MAX
 richards.topBCType = topBC
 richards.bottomBCType = bottomBC
 // numerics: 1 hour steps

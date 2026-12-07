@@ -24,6 +24,11 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.geoframe.whetgeo1d.core.equationstate.EquationStateFactory.StateEquationModel;
+import org.geoframe.closureequation.conductivitymodel.ConductivityEquationFactory.CE_MODEL;
+import org.geoframe.closureequation.interfaceconductivity.SimpleInterfaceConductivityFactory.SIC_TYPE;
+import org.geoframe.closureequation.closureequation.SoilWaterRetentionCurveFactory.SWRC_MODEL;
+import org.geoframe.closureequation.conductivitymodel.UnsaturatedHydraulicConductivityTemperatureFactory.UHC_TEMPERATURE_MODEL;
 import org.geoframe.brokergeo.core.fluxsplit.FluxSplitMethod;
 import org.geoframe.brokergeo.core.state.BGCurrentStepInput;
 import org.geoframe.brokergeo.core.state.BGProblemQuantities;
@@ -116,11 +121,11 @@ public class TestGeospacePriestleyTaylorGpkg extends GeospaceTestCase {
 			richards.beta0 = -766.45;
 			richards.referenceTemperatureSWRC = 293.15;
 			richards.maxPonding = 0.0;
-			richards.typeClosureEquation = new String[] { "Water Depth", "Van Genuchten" };
-			richards.typeEquationState = new String[] { "Water Depth", "Van Genuchten" };
-			richards.typeUHCModel = new String[] { "", "Mualem Van Genuchten" };
-			richards.typeUHCTemperatureModel = "notemperature";
-			richards.interfaceHydraulicConductivityModel = "max";
+			richards.closureEquationModel = new SWRC_MODEL[] { SWRC_MODEL.WATER_DEPTH, SWRC_MODEL.VAN_GENUCHTEN };
+			richards.equationStateModel = new StateEquationModel[] { StateEquationModel.WATER_DEPTH, StateEquationModel.VAN_GENUCHTEN };
+			richards.hydraulicConductivityModel = new CE_MODEL[] { null, CE_MODEL.MUALEM_VAN_GENUCHTEN };
+			richards.hydraulicConductivityTemperatureModel = UHC_TEMPERATURE_MODEL.NOTEMPERATURE;
+			richards.interfaceHydraulicConductivityType = SIC_TYPE.MAX;
 			richards.topBCType = topBC;
 			richards.bottomBCType = bottomBC;
 			richards.delta = 0;
@@ -225,19 +230,7 @@ public class TestGeospacePriestleyTaylorGpkg extends GeospaceTestCase {
 					var brokerOut = new BrokerGeoOutputsHandler(outDb, 500);
 					var geoetOut = new GeoetOutputsHandler(outDb, 500)) {
 
-				whetgeoOut.eta = whetgeoIn.eta;
-				whetgeoOut.etaDual = whetgeoIn.etaDual;
-				whetgeoOut.controlVolume = whetgeoIn.controlVolume;
-				whetgeoOut.psi = whetgeoIn.psi;
-				whetgeoOut.temperatureIC = whetgeoIn.temperatureIC;
-				whetgeoOut.parameterID = whetgeoIn.parameterID;
-				whetgeoOut.swrcThetaS = whetgeoIn.thetaS;
-				whetgeoOut.swrcThetaR = whetgeoIn.thetaR;
-				whetgeoOut.swrcKs = whetgeoIn.Ks;
-				whetgeoOut.swrcN = whetgeoIn.par1SWRC;
-				whetgeoOut.swrcAlpha = whetgeoIn.par2SWRC;
-				whetgeoOut.topBCType = topBC.name();
-				whetgeoOut.bottomBCType = bottomBC.name();
+				whetgeoOut.describe(whetgeoIn, topBC, bottomBC);
 
 				brokerOut.eta = Arrays.copyOf(whetgeoIn.eta, KREAL);
 
